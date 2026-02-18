@@ -15,20 +15,20 @@ Insert blank lines above or below the cursor without leaving normal mode.
 ### [vim-plug](https://github.com/junegunn/vim-plug)
 
 ```vim
-Plug 'sghaf/vim-normal-insert'
+Plug 'soheilghafurian/vim-normal-insert'
 ```
 
 ### [Vundle](https://github.com/VundleVim/Vundle.vim)
 
 ```vim
-Plugin 'sghaf/vim-normal-insert'
+Plugin 'soheilghafurian/vim-normal-insert'
 ```
 
 ### [Pathogen](https://github.com/tpope/vim-pathogen)
 
 ```sh
 cd ~/.vim/bundle
-git clone https://github.com/sghaf/vim-normal-insert.git
+git clone https://github.com/soheilghafurian/vim-normal-insert.git
 ```
 
 ### Manual
