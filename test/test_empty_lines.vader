@@ -1,0 +1,491 @@
+Before (Setup test environment):
+  let mapleader = "\<Space>"
+  " Ensure vim-repeat autoload is available
+  runtime autoload/repeat.vim
+  " Source the plugin
+  if !exists('g:loaded_normal_insert')
+    source /Users/sghaf/Downloads/d048/plugin/plugin/normal_insert.vim
+  endif
+  " Set up leader mappings (these stay in .vimrc, but needed for tests)
+  nmap <silent> <leader>o <Plug>(NormalInsertEmptyBelow)
+  nmap <silent> <leader>j <Plug>(NormalInsertEmptyAbove)
+
+After (Cleanup):
+  " Clear the buffer after each test
+  %delete _
+
+# ==============================================================================
+# Test <leader>o (insert empty lines below)
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>o inserts one line below):
+  \<Space>o
+
+Then (One empty line below):
+  AssertEqual ['test', ''], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>o with count):
+  3\<Space>o
+
+Then (Three empty lines below):
+  AssertEqual ['test', '', '', ''], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>o followed by . without count):
+  3\<Space>o
+  .
+
+Then (Repeat inserts same count):
+  AssertEqual ['test'] + repeat([''], 6), getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>o followed by . with count):
+  3\<Space>o
+  2.
+
+Then (Repeat with multiplier):
+  AssertEqual ['test'] + repeat([''], 9), getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>o without count followed by . without count):
+  \<Space>o
+  .
+
+Then (Default count of 1):
+  AssertEqual ['test', '', ''], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>o without count followed by . with count):
+  \<Space>o
+  5.
+
+Then (Count multiplies default):
+  AssertEqual ['test'] + repeat([''], 6), getline(1, line('$'))
+
+# ==============================================================================
+# Test <leader>j (insert empty lines above)
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>j inserts one line above):
+  \<Space>j
+
+Expect (One empty line above):
+
+  test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>j with count):
+  3\<Space>j
+
+Expect (Three empty lines above):
+
+
+
+  test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>j followed by . without count):
+  3\<Space>j
+  .
+
+Expect (Repeat inserts same count):
+
+
+
+
+
+
+  test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>j followed by . with count):
+  3\<Space>j
+  2.
+
+Expect (Repeat with multiplier):
+
+
+
+
+
+
+
+
+
+  test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>j without count followed by . without count):
+  \<Space>j
+  .
+
+Expect (Default count of 1):
+
+
+  test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>j without count followed by . with count):
+  \<Space>j
+  5.
+
+Expect (Count multiplies default):
+
+
+
+
+
+
+  test
+
+# ==============================================================================
+# Test multiple consecutive repeats
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test multiple . repeats for <leader>o):
+  2\<Space>o
+  .
+  .
+
+Then (Each . repeats the original count):
+  AssertEqual ['test'] + repeat([''], 6), getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test multiple . repeats for <leader>j):
+  2\<Space>j
+  .
+  .
+
+Expect (Each . repeats the original count):
+
+
+
+
+
+
+  test
+
+# ==============================================================================
+# Test with multi-line buffers
+# ==============================================================================
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>o on first line):
+  \<Space>o
+
+Expect (Empty line inserted below first line):
+  line1
+
+  line2
+  line3
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>o on middle line):
+  j
+  2\<Space>o
+
+Expect (Two empty lines inserted below middle line):
+  line1
+  line2
+
+
+  line3
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>j on last line):
+  G
+  \<Space>j
+
+Expect (Empty line inserted above last line):
+  line1
+  line2
+
+  line3
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>j on middle line):
+  j
+  2\<Space>j
+
+Expect (Two empty lines inserted above middle line):
+  line1
+
+
+  line2
+  line3
+
+# ==============================================================================
+# Test cursor position preservation
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test cursor stays on original line after <leader>o):
+  \<Space>o
+  iX\<Esc>
+
+Then (Cursor on original line):
+  AssertEqual ['Xtest', ''], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test cursor stays on original line after <leader>j):
+  \<Space>j
+  iX\<Esc>
+
+Expect (Cursor on original line):
+
+  Xtest
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test cursor position after <leader>o with count):
+  j
+  $
+  3\<Space>o
+  aX\<Esc>
+
+Then (Cursor at end of original line):
+  AssertEqual ['line1', 'line2X', '', '', '', 'line3'], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test cursor position after <leader>j with count):
+  j
+  $
+  3\<Space>j
+  aX\<Esc>
+
+Expect (Cursor at end of original line):
+  line1
+
+
+
+  line2X
+  line3
+
+# ==============================================================================
+# Test separation of <leader>o and <leader>j repeat states
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>o then <leader>j maintain separate repeats):
+  2\<Space>o
+  2\<Space>j
+  .
+
+Then (<leader>j repeat works independently):
+  AssertEqual repeat([''], 4) + ['test'] + repeat([''], 2), getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>j then <leader>o maintain separate repeats):
+  2\<Space>j
+  2\<Space>o
+  .
+
+Then (<leader>o repeat works independently):
+  AssertEqual ['', '', 'test'] + repeat([''], 4), getline(1, line('$'))
+
+# ==============================================================================
+# Test large counts
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test large count with <leader>o):
+  10\<Space>o
+
+Then (Ten empty lines below):
+  AssertEqual ['test'] + repeat([''], 10), getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test large count with <leader>j):
+  10\<Space>j
+
+Expect (Ten empty lines above):
+
+
+
+
+
+
+
+
+
+
+  test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test large count multiplication with <leader>o):
+  5\<Space>o
+  4.
+
+Then (5 * 4 = 20 additional empty lines):
+  AssertEqual ['test'] + repeat([''], 25), getline(1, line('$'))
+
+# ==============================================================================
+# Test empty buffer
+# ==============================================================================
+
+Given (Empty buffer):
+
+Do (Test <leader>o on empty buffer):
+  \<Space>o
+
+Then (Empty line added below):
+  AssertEqual ['', ''], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Empty buffer):
+
+Do (Test <leader>j on empty buffer):
+  \<Space>j
+
+Then (Empty line added above):
+  AssertEqual ['', ''], getline(1, line('$'))
+
+# ==============================================================================
+# Test repeat across different lines
+# ==============================================================================
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test repeat <leader>o on different lines):
+  2\<Space>o
+  j
+  j
+  j
+  .
+
+Then (Repeat works on different line):
+  AssertEqual ['line1', '', '', 'line2', '', '', 'line3'], getline(1, line('$'))
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test repeat <leader>j on different lines):
+  2\<Space>j
+  G
+  .
+
+Expect (Repeat works on different line):
+
+
+  line1
+  line2
+
+
+  line3

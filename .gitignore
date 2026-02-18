@@ -1,0 +1,6 @@
+*.swp
+*.swo
+*~
+.claude/
+prompt.md
+tags
