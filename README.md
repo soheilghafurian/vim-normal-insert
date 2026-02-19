@@ -1,12 +1,14 @@
 # vim-normal-insert
 
-Insert blank lines above or below the cursor without leaving normal mode.
+Insert blank lines and single characters without leaving normal mode.
 
 ## Features
 
 - Insert one or more empty lines **below** the current line
 - Insert one or more empty lines **above** the current line
-- Count support (`3<leader>o` inserts 3 blank lines)
+- Insert a single character **before** the cursor (with count support)
+- Insert a single character **after** the cursor (with count support)
+- Count support (`3<leader>o` inserts 3 blank lines, `3<leader>i` inserts 3 copies of a character)
 - Dot-repeat via [vim-repeat](https://github.com/tpope/vim-repeat), with multiplier (`3<leader>o` then `2.` inserts 6 more)
 - Cursor position preserved after every operation
 
@@ -37,11 +39,13 @@ Copy `plugin/normal_insert.vim` into `~/.vim/plugin/`.
 
 ## Usage
 
-The plugin exposes two `<Plug>` mappings. Add bindings to your `.vimrc`:
+The plugin exposes `<Plug>` mappings. Add bindings to your `.vimrc`:
 
 ```vim
 nmap <silent> <leader>o <Plug>(NormalInsertEmptyBelow)
 nmap <silent> <leader>j <Plug>(NormalInsertEmptyAbove)
+nmap <silent> <leader>i <Plug>(NormalInsertCharBefore)
+nmap <silent> <leader>a <Plug>(NormalInsertCharAfter)
 ```
 
 | Keystrokes | Effect |
@@ -50,6 +54,10 @@ nmap <silent> <leader>j <Plug>(NormalInsertEmptyAbove)
 | `3<leader>o` | Insert three blank lines below |
 | `<leader>j` | Insert one blank line above |
 | `5<leader>j` | Insert five blank lines above |
+| `<leader>i` then type `x` | Insert `x` before the cursor |
+| `3<leader>i` then type `x` | Insert `xxx` before the cursor |
+| `<leader>a` then type `x` | Insert `x` after the cursor |
+| `3<leader>a` then type `x` | Insert `xxx` after the cursor |
 | `.` | Repeat the last insert with the same count |
 | `2.` | Repeat the last insert, multiplying the original count by 2 |
 
@@ -70,6 +78,16 @@ set rtp+=.
 filetype plugin indent on
 EOF
 ) +Vader! test/test_empty_lines.vader
+```
+
+```sh
+vim -Nu <(cat <<'EOF'
+filetype off
+set rtp+=~/.vim/bundle/vader.vim
+set rtp+=.
+filetype plugin indent on
+EOF
+) +Vader! test/test_char_insert.vader
 ```
 
 ## License

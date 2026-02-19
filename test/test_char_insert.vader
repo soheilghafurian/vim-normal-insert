@@ -1,0 +1,401 @@
+Before (Setup test environment):
+  let mapleader = "\<Space>"
+  " Ensure vim-repeat autoload is available
+  runtime autoload/repeat.vim
+  " Source the plugin
+  if !exists('g:loaded_normal_insert')
+    source /Users/sghaf/Downloads/d048/plugin/plugin/normal_insert.vim
+  endif
+  " Set up leader mappings for char insert
+  nmap <silent> <leader>i <Plug>(NormalInsertCharBefore)
+  nmap <silent> <leader>a <Plug>(NormalInsertCharAfter)
+
+After (Cleanup):
+  " Clear the buffer after each test
+  %delete _
+
+# ==============================================================================
+# Test <leader>i (insert character before cursor)
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>i inserts one character before cursor):
+  \<Space>ix
+
+Expect (x inserted before cursor):
+  xtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>i with count):
+  3\<Space>ix
+
+Expect (Three x's inserted before cursor):
+  xxxtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>i followed by . without count):
+  3\<Space>ix
+  .
+
+Expect (Repeat inserts same count):
+  xxxxxxtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>i followed by . with count):
+  3\<Space>ix
+  2.
+
+Expect (Repeat with multiplier: 3 + 3*2 = 9):
+  xxxxxxxxxtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>i without count followed by . without count):
+  \<Space>ix
+  .
+
+Expect (Default count of 1 repeated):
+  xxtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>i without count followed by . with count):
+  \<Space>ix
+  5.
+
+Expect (Count multiplies default: 1 + 1*5 = 6):
+  xxxxxxtest
+
+# ==============================================================================
+# Test <leader>a (insert character after cursor)
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>a inserts one character after cursor):
+  \<Space>ax
+
+Expect (x inserted after cursor):
+  txest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a with count):
+  3\<Space>ax
+
+Expect (Three x's inserted after cursor):
+  txxxest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a followed by . without count):
+  3\<Space>ax
+  .
+
+Expect (Repeat inserts same count):
+  txxxxxxest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a followed by . with count):
+  3\<Space>ax
+  2.
+
+Expect (Repeat with multiplier: 3 + 3*2 = 9):
+  txxxxxxxxxest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a without count followed by . without count):
+  \<Space>ax
+  .
+
+Expect (Default count of 1 repeated):
+  txxest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a without count followed by . with count):
+  \<Space>ax
+  5.
+
+Expect (Count multiplies default: 1 + 1*5 = 6):
+  txxxxxxest
+
+# ==============================================================================
+# Test multiple consecutive repeats
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test multiple . repeats for <leader>i):
+  2\<Space>ix
+  .
+  .
+  .
+
+Expect (Each . repeats original count: 2+2+2+2 = 8):
+  xxxxxxxxtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test multiple . repeats for <leader>a):
+  2\<Space>ax
+  .
+  .
+  .
+
+Expect (Each . repeats original count: 2+2+2+2 = 8):
+  txxxxxxxxest
+
+# ==============================================================================
+# Test with multi-line buffers
+# ==============================================================================
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>i on first line):
+  \<Space>ix
+
+Expect (x inserted before cursor on first line):
+  xline1
+  line2
+  line3
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>a on middle line):
+  j
+  \<Space>ax
+
+Expect (x inserted after cursor on middle line):
+  line1
+  lxine2
+  line3
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test <leader>i on last line):
+  G
+  \<Space>ix
+
+Expect (x inserted before cursor on last line):
+  line1
+  line2
+  xline3
+
+# ==============================================================================
+# Test cursor position (cursor ends on last inserted character)
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test cursor position after <leader>i):
+  \<Space>ix
+  aZ\<Esc>
+
+Expect (Z inserted after x, proving cursor was on x):
+  xZtest
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test cursor position after <leader>a):
+  \<Space>ax
+  aZ\<Esc>
+
+Expect (Z inserted after x, proving cursor was on x):
+  txZest
+
+# ==============================================================================
+# Test state separation between <leader>i and <leader>a
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>i then <leader>a maintain separate repeat states):
+  2\<Space>ix
+  $
+  2\<Space>ay
+  .
+
+Expect (Repeat uses <leader>a state):
+  xxtestyyyy
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a then <leader>i maintain separate repeat states):
+  $
+  2\<Space>ay
+  0
+  2\<Space>ix
+  .
+
+Expect (Repeat uses <leader>i state):
+  xxxxtestyy
+
+# ==============================================================================
+# Test large counts
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test large count with <leader>i):
+  10\<Space>ix
+
+Then (Ten x's inserted before cursor):
+  AssertEqual 'xxxxxxxxxxtest', getline(1)
+
+# ==============================================================================
+# Test empty buffer
+# ==============================================================================
+
+Given (Empty buffer):
+
+Do (Test <leader>i on empty buffer):
+  \<Space>ix
+
+Then (x inserted on empty line):
+  AssertEqual 'x', getline(1)
+
+# ------------------------------------------------------------------------------
+
+Given (Empty buffer):
+
+Do (Test <leader>a on empty buffer):
+  \<Space>ax
+
+Then (x inserted on empty line):
+  AssertEqual 'x', getline(1)
+
+# ==============================================================================
+# Test repeat across different lines
+# ==============================================================================
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test repeat <leader>i on different lines):
+  2\<Space>ix
+  j
+  .
+
+Expect (Repeat works on different line):
+  xxline1
+  lxxine2
+  line3
+
+# ------------------------------------------------------------------------------
+
+Given (Multi-line buffer):
+  line1
+  line2
+  line3
+
+Do (Test repeat <leader>a on different lines):
+  2\<Space>ax
+  j
+  .
+
+Expect (Repeat works on different line):
+  lxxine1
+  linxxe2
+  line3
+
+# ==============================================================================
+# Test different characters
+# ==============================================================================
+
+Given (Single line):
+  test
+
+Do (Test <leader>i with dash):
+  3\<Space>i-
+
+Expect (Three dashes inserted):
+  ---test
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>a with equals):
+  3\<Space>a=
+
+Expect (Three equals inserted after cursor):
+  t===est
+
+# ------------------------------------------------------------------------------
+
+Given (Single line):
+  test
+
+Do (Test <leader>i with space):
+  2\<Space>i\<Space>
+
+Expect (Two spaces inserted before cursor):
+    test
